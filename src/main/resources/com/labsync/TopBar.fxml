@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<HBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.labsync.view.FxTopbarController"
+      alignment="CENTER_LEFT" spacing="12" styleClass="topbar" prefHeight="76">
+  <children>
+    <Label fx:id="locationText" text="Overview" visible="false" managed="false" />
+    <TextField fx:id="globalSearch" promptText="⌕   Search students, classes, labs... (Ctrl+K)"
+               styleClass="top-search" HBox.hgrow="ALWAYS" prefWidth="420" maxWidth="550" />
+    <Button fx:id="searchButton" text="Search" styleClass="search-action" />
+    <StackPane fx:id="notificationBox" styleClass="notification-box" minWidth="48" prefWidth="48" maxWidth="48">
+      <children>
+        <Button fx:id="notificationButton" styleClass="notification-button" minWidth="43" prefWidth="43" prefHeight="43" />
+        <Label fx:id="notificationBadge" text="" visible="false" mouseTransparent="true"
+               styleClass="notification-badge" StackPane.alignment="TOP_RIGHT" />
+      </children>
+    </StackPane>
+    <Region HBox.hgrow="ALWAYS" />
+    <Button fx:id="profileButton" styleClass="profile-top-button" contentDisplay="GRAPHIC_ONLY">
+      <graphic>
+        <HBox alignment="CENTER_LEFT" spacing="10">
+          <children>
+            <StackPane styleClass="top-avatar" minWidth="40" minHeight="40" prefWidth="40" prefHeight="40">
+              <children>
+                <Label fx:id="avatarInitial" text="U" styleClass="avatar-initial" />
+                <ImageView fx:id="avatarImage" fitWidth="40" fitHeight="40" preserveRatio="false" />
+              </children>
+            </StackPane>
+            <VBox spacing="2">
+              <children>
+                <Label fx:id="profileName" text="My Profile" styleClass="top-profile-name" />
+                <Label fx:id="accountText" text="Role" styleClass="workspace-account" />
+              </children>
+            </VBox>
+          </children>
+        </HBox>
+      </graphic>
+    </Button>
+    <Button fx:id="logoutButton" text="Log Out" styleClass="danger-outline" />
+  </children>
+</HBox>

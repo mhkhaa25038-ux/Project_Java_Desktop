@@ -1,0 +1,4 @@
+# Copy to db.properties and fill your local MySQL credentials.
+db.url=jdbc:mysql://localhost:3306/labsync_db?useUnicode=true&characterEncoding=utf8&connectionTimeZone=LOCAL
+db.user=root
+db.password=CHANGE_ME

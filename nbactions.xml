@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actions>
+  <!-- Map NetBeans Run Project (F6) to the official OpenJFX Maven goal.
+       This avoids NetBeans' default exec:exec command targeting Application. -->
+  <action>
+    <actionName>run</actionName>
+    <goals>
+      <goal>clean</goal>
+      <goal>process-classes</goal>
+      <goal>org.openjfx:javafx-maven-plugin:0.0.8:run</goal>
+    </goals>
+  </action>
+</actions>

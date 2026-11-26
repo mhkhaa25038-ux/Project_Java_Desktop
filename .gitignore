@@ -1,0 +1,28 @@
+# Build outputs and compiled files
+/target/
+/build/
+/out/
+*.class
+*.log
+
+# IDE and operating system files
+/.idea/
+*.iml
+/.vscode/
+/nbproject/private/
+.DS_Store
+Thumbs.db
+
+# Private configuration and secrets
+/config/db.properties
+.env
+.env.*
+!.env.example
+*.jks
+*.p12
+*.pem
+
+# Local database backups and temporary files
+/backups/
+*.bak
+*.tmp

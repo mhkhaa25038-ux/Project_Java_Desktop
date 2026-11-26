@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<HBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.labsync.view.FxLoginController"
+      styleClass="login-v26" prefWidth="1180" prefHeight="720">
+  <children>
+    <!-- Left: application identity and actual supported workflows, no fake seat grid. -->
+    <VBox styleClass="login-hero" spacing="0" minWidth="315" prefWidth="630" HBox.hgrow="ALWAYS">
+      <children>
+        <HBox alignment="CENTER_LEFT" spacing="13" styleClass="login-brand-row">
+          <children>
+            <StackPane fx:id="brandBadge" styleClass="login-modern-brand" minWidth="49" minHeight="49"
+                       prefWidth="49" prefHeight="49" maxWidth="49" maxHeight="49" />
+            <VBox alignment="CENTER_LEFT" spacing="2">
+              <children>
+                <Label text="LabSync" styleClass="login-brand-name" />
+                <Label text="COMPUTER LAB MANAGEMENT" styleClass="login-brand-subtitle" />
+              </children>
+            </VBox>
+          </children>
+        </HBox>
+        <ScrollPane fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" styleClass="login-scroll" VBox.vgrow="ALWAYS" minHeight="0">
+          <content><StackPane alignment="CENTER_LEFT"><children><VBox fx:id="heroContent" maxWidth="510" alignment="CENTER_LEFT" spacing="0"><children>
+        <Label text="ONE PLATFORM. EVERY OPERATION." styleClass="login-hero-eyebrow" />
+        <Label text="Manage labs&#10;with confidence." wrapText="true" styleClass="login-hero-title" />
+        <Label text="Schedule practical sessions, manage classes, and monitor equipment in one system." 
+               wrapText="true" styleClass="login-hero-description" />
+        <Region prefHeight="30" />
+        <VBox fx:id="featureList" spacing="12" styleClass="login-feature-list" maxWidth="510" />
+          </children></VBox></children></StackPane></content>
+        </ScrollPane>
+        <HBox alignment="CENTER_LEFT" spacing="9" styleClass="login-footer-row">
+          <children>
+            <Label text="LabSync" styleClass="login-footer-mark" />
+            <Label text="·  Computer Lab Management Application" styleClass="login-hero-footer" />
+          </children>
+        </HBox>
+      </children>
+    </VBox>
+    <!-- Right: clean, borderless form surface with clear hierarchy and accessible inputs. -->
+    <StackPane styleClass="login-form-side" minWidth="355" prefWidth="540" HBox.hgrow="ALWAYS">
+      <children>
+        <ScrollPane fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" styleClass="login-scroll" minHeight="0">
+          <content><StackPane alignment="CENTER"><children>
+        <VBox fx:id="loginCard" styleClass="login-card" maxWidth="430" spacing="0" alignment="TOP_LEFT">
+          <children>
+            <Label text="WELCOME BACK" styleClass="login-form-eyebrow" />
+            <Region prefHeight="11" />
+            <Label text="Sign In" styleClass="login-title" />
+            <Region prefHeight="12" />
+            <Label text="Access your workspace with your assigned account." 
+                   wrapText="true" styleClass="login-description" />
+            <Region prefHeight="36" />
+            <Label text="Username" styleClass="form-label" />
+            <Region prefHeight="8" />
+            <HBox styleClass="login-field-row" spacing="10" alignment="CENTER_LEFT">
+              <children>
+                <StackPane fx:id="accountGlyph" styleClass="login-field-icon" minWidth="22" prefWidth="22" />
+                <TextField fx:id="username" promptText="Enter Username" HBox.hgrow="ALWAYS" />
+              </children>
+            </HBox>
+            <Region prefHeight="22" />
+            <Label text="Password" styleClass="form-label" />
+            <Region prefHeight="8" />
+            <HBox fx:id="passwordRow" styleClass="login-field-row" spacing="10" alignment="CENTER_LEFT">
+              <children>
+                <StackPane fx:id="passwordGlyph" styleClass="login-field-icon" minWidth="22" prefWidth="22" />
+                <PasswordField fx:id="password" promptText="Enter Password" HBox.hgrow="ALWAYS" />
+              </children>
+            </HBox>
+            <Region prefHeight="30" />
+            <Button fx:id="signInButton" text="Sign In" maxWidth="Infinity" styleClass="login-submit" />
+            <Region prefHeight="19" />
+            <Hyperlink fx:id="forgotLink" text="Recover Account" styleClass="login-recover-link" />
+            <Region prefHeight="25" />
+            <Label text="Accounts are issued by administrators. Contact your administrator if you need help." 
+                   styleClass="login-login-note" wrapText="true" />
+            <Region prefHeight="8" />
+            <Label fx:id="errorText" wrapText="true" styleClass="login-error" />
+          </children>
+        </VBox>
+          </children></StackPane></content>
+        </ScrollPane>
+      </children>
+    </StackPane>
+  </children>
+</HBox>
