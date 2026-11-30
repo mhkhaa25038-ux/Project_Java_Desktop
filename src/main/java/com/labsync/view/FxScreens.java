@@ -109,16 +109,19 @@ public final class FxScreens {
   public static void instructor(FxWorkbench w){
     FxModule report=w.mod("Instructor / Equipment incidents","Report Equipment Incident");
     report.action("Report incident",()->FxInstructorIncidentDialog.open());
+    report.action("View incident image",()->FxIncidentImage.view(report.selected()));
     report.action("Edit own teaching incident",()->{
       if(!"OPEN".equals(report.get("status"))||!report.get("incident_code").startsWith("GV-"))
         throw new IllegalArgumentException("You may edit only your own ticket before technical staff accept it.");
       String original=report.get("description");
       int separator=original.indexOf('\n');
       String detail=separator<0?original:original.substring(separator+1);
-      String[] a=f("Edit Reported Computer Fault · "+report.get("incident_code"),
+      long ticket=report.selected();
+      FxIncidentImage image=new FxIncidentImage(com.labsync.service.IncidentService.incidentImage(ticket));
+      FxDialogs.form("Edit Reported Computer Fault · "+report.get("incident_code"),
         new String[]{"Title","Description","Severity LOW/MEDIUM/HIGH/CRITICAL"},
-        report.get("title"),detail,report.get("severity"));
-      if(a!=null)com.labsync.service.IncidentService.correctOwnTeachingIncident(report.selected(),a[0],a[1],a[2]);
+        new String[]{report.get("title"),detail,report.get("severity")},
+        a->com.labsync.service.IncidentService.correctOwnTeachingIncident(ticket,a[0],a[1],a[2],image.bytes(),image.changed()),image);
     });
   }
   public static void equipment(FxWorkbench w){
@@ -147,14 +150,17 @@ public final class FxScreens {
     String year=String.valueOf(java.time.LocalDate.now().getYear());
     long number;try(var db=com.labsync.dao.Database.open()){number=com.labsync.dao.Database.num(db,"SELECT COALESCE(MAX(CAST(RIGHT(incident_code,4) AS UNSIGNED)),0)+1 FROM incident_tickets WHERE incident_code REGEXP ?","^SC-"+year+"-[0-9]{4}$");}
     String suggested=number<=9999?String.format(java.util.Locale.ROOT,"SC-%s-%04d",year,number):"";
-    FxDialogs.form("Report equipment incident",new String[]{"Computer ID","Ticket code (unique)","Title","Description","Severity LOW/MEDIUM/HIGH/CRITICAL"},new String[]{"",suggested,"","","MEDIUM"},a->c.reportIncident(id(a[0]),a[1],a[2],a[3],a[4]));
+    FxIncidentImage image=new FxIncidentImage(null);
+    FxDialogs.form("Report equipment incident",new String[]{"Computer ID","Ticket code (unique)","Title","Description","Severity LOW/MEDIUM/HIGH/CRITICAL"},new String[]{"",suggested,"","","MEDIUM"},a->c.reportIncident(id(a[0]),a[1],a[2],a[3],a[4],image.bytes()),image);
   }
   public static void incidents(FxWorkbench w){
     IncidentController c=new IncidentController();
     FxModule m=w.mod("Technical / Incidents & Maintenance","Incidents / OP9");
     m.action("Report incident",()->reportIncident(c));
+    m.action("View incident image",()->FxIncidentImage.view(m.selected()));
     m.action("Edit incident",()->{
-      long ticket=m.selected();FxDialogs.form("Edit Unassigned Technical Ticket",new String[]{"Title","Description","Severity LOW/MEDIUM/HIGH/CRITICAL"},new String[]{m.get("title"),m.get("description"),m.get("severity")},a->com.labsync.service.IncidentService.editUnassignedIncident(ticket,a[0],a[1],a[2]));
+      long ticket=m.selected();FxIncidentImage image=new FxIncidentImage(com.labsync.service.IncidentService.incidentImage(ticket));
+      FxDialogs.form("Edit Unassigned Technical Ticket",new String[]{"Title","Description","Severity LOW/MEDIUM/HIGH/CRITICAL"},new String[]{m.get("title"),m.get("description"),m.get("severity")},a->com.labsync.service.IncidentService.editUnassignedIncident(ticket,a[0],a[1],a[2],image.bytes(),image.changed()),image);
     });
     m.action("Delete mistaken incident",()->{
       if(confirm("Permanently delete ticket "+m.get("incident_code")+" entered by mistake? Only unassigned OPEN tickets without processing history may be deleted. Instructor tickets cannot be deleted."))

@@ -317,6 +317,9 @@ public final class FxDialogs {
   @FunctionalInterface public interface FormSave {void save(String[] values)throws Exception;}
   public static String[] form(String title,String[] labels,String[] initial){return form(title,labels,initial,null);}
   public static String[] form(String title,String[] labels,String[] initial,FormSave commit){
+    return form(title,labels,initial,commit,null);
+  }
+  public static String[] form(String title,String[] labels,String[] initial,FormSave commit,Node extra){
     boolean studentForm=title.equals("Add student")||title.equals("Edit student");
     boolean instructorForm=title.equals("New instructor")||title.equals("Edit instructor");
     boolean technologyForm=title.equals("New technology")||title.equals("Edit technology");
@@ -357,6 +360,7 @@ public final class FxDialogs {
     Label hint=new Label(equipmentForm?"Code: PM-NNN-NN (e.g. PM-202-01). Room prefix must exist on registration; 01–99 is the machine number. Code stays fixed when moved. CPU cores: positive integer; RAM/disk: positive, at most 2 decimals. Use incidents to change condition.":ticketForm?"Ticket: SC-YYYY-NNNN (e.g. SC-2026-0005), unique. Title: 3–180 characters; description: 5–1800. Accepted tickets cannot be edited or deleted.":labForm?"Code: PM-001 to PM-999 (e.g. PM-202). Name: 2–100 characters. Location: 2–200 characters. Capacity: positive whole number. Rooms with linked data cannot be edited or deleted.":instructorForm?"Code: INS-TECH-NN (e.g. INS-JAVA-01). Two hyphens; technology label 2–12 letters/digits starting with a letter; last two digits. Email, phone and linked account are optional. Phone: 0 + 9 digits or +84 + 9 digits.":technologyForm?"Code: 2–12 letters/digits, starts with a letter; no spaces or punctuation (JAVA, DOTNET). Name: 2–100 characters; description: max 500.":classForm?"Class code: TECHNOLOGY-MMYY-A (e.g. JAVA-1126-D). MMYY must match the start date; last letter A–Z. Capacity must be a positive integer.":studentForm?"Code: HVYY-NNNN (e.g. HV26-0106). Age must be over 10. National ID: 9 or 12 digits. Phone: 0 + 9 digits or +84 + 9 digits. Email, phone and National ID are optional.":"Tip: Use the calendar icon to select a date; select hours and minutes from the lists. Optional fields may be left blank.");
     hint.setWrapText(true);hint.getStyleClass().add("subtitle");
     VBox contents=new VBox(9,grid,issue,hint);contents.setPadding(new Insets(4,8,7,8));
+    if(extra!=null)contents.getChildren().add(1,extra);
     // A weekly shift describes a recurring WEEKDAY, not a concrete session date.
     // Show the exact dates from the selected batch so "Tuesday" cannot be mistaken
     // for a calendar date or an automatically created practical session.

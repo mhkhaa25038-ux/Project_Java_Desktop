@@ -30,12 +30,12 @@ public final class FxTablePresentation {
       Map.entry("Report: Session Usage",List.of("batch_code","instructor_name","lab_code","start_at","end_at","session_status")),
       Map.entry("Report: Incidents",List.of("incident_code","computer_code","title","severity","status","computer_status","reported_at")),
       Map.entry("Report: Attendance",List.of("batch_code","student_code","student_name","attendance_status","recorded_at")),
-      Map.entry("Incidents / OP9",List.of("incident_code","computer_code","title","severity","status","computer_status","reported_at","edit_state")),
-      Map.entry("Report Equipment Incident",List.of("incident_code","computer_code","title","severity","status","computer_status","reported_at")),
+      Map.entry("Incidents / OP9",List.of("incident_code","computer_code","title","severity","status","computer_status","reported_at","has_image","edit_state")),
+      Map.entry("Report Equipment Incident",List.of("incident_code","computer_code","title","severity","status","computer_status","reported_at","has_image")),
       Map.entry("User Accounts / OP10",List.of("username","full_name","role_code","is_active"))
   );
   private static final Map<String,String> HEADERS = Map.ofEntries(
-      Map.entry("student_id","Student ID"), Map.entry("student_code","Student Code"),
+      Map.entry("has_image","Image"), Map.entry("student_id","Student ID"), Map.entry("student_code","Student Code"),
       Map.entry("full_name","Full Name"), Map.entry("national_id","National ID"),
       Map.entry("email","Email"), Map.entry("phone","Phone"),
       Map.entry("date_of_birth","Date of Birth"), Map.entry("enrollment_id","Enrollment ID"),

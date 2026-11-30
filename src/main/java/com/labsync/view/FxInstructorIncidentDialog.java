@@ -73,9 +73,10 @@ public final class FxInstructorIncidentDialog {
     });
     severity.getSelectionModel().select("HIGH");severity.setMaxWidth(Double.MAX_VALUE);
     Label error=new Label();error.setWrapText(true);error.getStyleClass().add("form-error");
+    FxIncidentImage image=new FxIncidentImage(null);
     VBox content=new VBox(8,heading,help,new Label("1. Ongoing Practical Session"),session,
       new Label("2. Affected Computer"),machine,availability,reloadMachines,new Label("3. Severity"),severity,
-      new Label("4. Incident Title"),title,new Label("5. Detailed Description"),description,error);
+      new Label("4. Incident Title"),title,new Label("5. Detailed Description"),description,image,error);
     description.setMaxHeight(Double.MAX_VALUE);VBox.setVgrow(description,Priority.ALWAYS);
     content.setPadding(new Insets(18));content.getStyleClass().add("teacher-incident-form");
     for(int i: new int[]{2,4,8,10,12})content.getChildren().get(i).getStyleClass().add("form-label");
@@ -137,7 +138,7 @@ public final class FxInstructorIncidentDialog {
       }
       try{
         String code=IncidentService.reportTeachingIncident(session.getValue().id(),machine.getValue().id(),
-          title.getText().trim(),description.getText().trim(),severity.getValue());
+          title.getText().trim(),description.getText().trim(),severity.getValue(),image.bytes());
         sent[0]=true;
         FxDialogs.info("Ticket "+code+" has been sent to Technical Staff.\n"+
           "The computer is now marked FAULTY. Follow the ticket in the incident list and notification center.");

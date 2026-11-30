@@ -9,7 +9,10 @@ import java.util.*;
 /** Domain service. Transactions and validations are kept out of JavaFX views. */
 public final class IncidentService extends BusinessRules {
   public static void reportIncident(long computer,String code,String title,String description,String severity)throws Exception{
-    tech();String normalized=EquipmentValidation.ticket(code);EquipmentValidation.incident(title,description);DomainChecks.requireNonblank(code,"Incident code");DomainChecks.requireNonblank(title,"Incident title");DomainChecks.requireNonblank(description,"Incident description");
+    reportIncident(computer,code,title,description,severity,null);
+  }
+  public static void reportIncident(long computer,String code,String title,String description,String severity,byte[] image)throws Exception{
+    tech();IncidentImage.validate(image);String normalized=EquipmentValidation.ticket(code);EquipmentValidation.incident(title,description);DomainChecks.requireNonblank(code,"Incident code");DomainChecks.requireNonblank(title,"Incident title");DomainChecks.requireNonblank(description,"Incident description");
     Database.check(Set.of("LOW","MEDIUM","HIGH","CRITICAL").contains(severity),"Invalid incident severity.");
     Database.tx(c->{
       Map<String,Object> machine=Database.one(c,"SELECT status FROM computers WHERE computer_id=? FOR UPDATE",computer);
@@ -17,7 +20,7 @@ public final class IncidentService extends BusinessRules {
       String originalStatus=Database.str(machine,"status");
       Database.check(Database.num(c,"SELECT COUNT(*) FROM incident_tickets WHERE incident_code=?",normalized)==0,"Ticket code already exists.");
       Database.check(Database.num(c,"SELECT COUNT(*) FROM incident_tickets WHERE computer_id=? AND status NOT IN ('RESOLVED','CLOSED') AND LOWER(TRIM(title))=LOWER(TRIM(?))",computer,title)==0,"An unresolved incident with the same title already exists for this computer.");
-      long id=Database.insert(c,"INSERT INTO incident_tickets(incident_code,computer_id,reported_by,severity,title,description) VALUES(?,?,?,?,?,?)",normalized,computer,AuthService.uid(),severity,title,description);
+      long id=Database.insert(c,"INSERT INTO incident_tickets(incident_code,computer_id,reported_by,severity,title,description,image_data) VALUES(?,?,?,?,?,?,?)",normalized,computer,AuthService.uid(),severity,title,description,image);
       Database.run(c,"INSERT INTO incident_status_history(incident_id,new_status,changed_by,change_reason) VALUES(?,'OPEN',?,?)",id,AuthService.uid(),
           "Technical incident report; previous computer status: "+originalStatus);
       // Severity describes priority, not whether a malfunctioning computer is usable.
@@ -26,7 +29,7 @@ public final class IncidentService extends BusinessRules {
       return null;});
   }
   /** A teacher can report only a computer located in the room of their LIVE assigned session.
-   *  Uses existing incident_tickets/history tables: no schema migration or new permissions.
+   *  Uses the incident ticket and history tables; evidence is stored with the ticket.
    */
   public record TeachingSession(long id, String batch, String lab, long labId,
                                 LocalDateTime start, LocalDateTime end) {
@@ -83,7 +86,10 @@ public final class IncidentService extends BusinessRules {
   }
   public static String reportTeachingIncident(long sessionId,long computerId,String title,
                                               String description,String severity)throws Exception{
-    instructor();
+    return reportTeachingIncident(sessionId,computerId,title,description,severity,null);
+  }
+  public static String reportTeachingIncident(long sessionId,long computerId,String title,String description,String severity,byte[] image)throws Exception{
+    instructor();IncidentImage.validate(image);
     DomainChecks.requireNonblank(title,"Incident Title");
     DomainChecks.requireNonblank(description,"Incident Description");
     Database.check(title.trim().length()<=180,"Title must be 180 characters or fewer.");
@@ -109,8 +115,8 @@ public final class IncidentService extends BusinessRules {
       String context="TEACHING SESSION #"+sessionId+" | Class "+Database.str(assigned,"batch_code")+
         " | Lab "+Database.str(assigned,"lab_code")+" | Computer "+Database.str(assigned,"computer_code")+"\n";
       long incident=Database.insert(c,
-        "INSERT INTO incident_tickets(incident_code,computer_id,reported_by,severity,title,description) " +
-        "VALUES(?,?,?,?,?,?)",code,computerId,AuthService.uid(),severity,title.trim(),context+description.trim());
+        "INSERT INTO incident_tickets(incident_code,computer_id,reported_by,severity,title,description,image_data) " +
+        "VALUES(?,?,?,?,?,?,?)",code,computerId,AuthService.uid(),severity,title.trim(),context+description.trim(),image);
       Database.run(c,"INSERT INTO incident_status_history(incident_id,new_status,changed_by,change_reason) " +
         "VALUES(?,'OPEN',?,?)",incident,AuthService.uid(),"Instructor reported a faulty computer during session #"+sessionId);
       Database.run(c,"UPDATE computers SET status='FAULTY' WHERE computer_id=? AND status='WORKING'",computerId);
@@ -123,6 +129,10 @@ public final class IncidentService extends BusinessRules {
    *  An audit entry retains the fact that the OPEN ticket was corrected.
    */
   public static void correctOwnTeachingIncident(long incident,String title,String details,String severity)throws Exception{
+    correctOwnTeachingIncident(incident,title,details,severity,null,false);
+  }
+  public static void correctOwnTeachingIncident(long incident,String title,String details,String severity,byte[] image,boolean imageChanged)throws Exception{
+    if(imageChanged)IncidentImage.validate(image);
     instructor();
     DomainChecks.requireNonblank(title,"Incident Title");
     DomainChecks.requireNonblank(details,"Incident Description");
@@ -140,6 +150,7 @@ public final class IncidentService extends BusinessRules {
       String preserved=existing.substring(0,separator+1);
       Database.run(c,"UPDATE incident_tickets SET title=?,description=?,severity=? WHERE incident_id=?",
           title.trim(),preserved+details.trim(),severity,incident);
+      if(imageChanged)Database.run(c,"UPDATE incident_tickets SET image_data=? WHERE incident_id=?",image,incident);
       Database.run(c,"INSERT INTO incident_status_history(incident_id,old_status,new_status,changed_by,change_reason) VALUES(?,'OPEN','OPEN',?,?)",
           incident,AuthService.uid(),"Instructor updated ticket before acceptance");
       return null;
@@ -148,6 +159,10 @@ public final class IncidentService extends BusinessRules {
 
   /** Correction is allowed for a newly reported technician ticket, never a live teacher report. */
   public static void editUnassignedIncident(long incident,String title,String description,String severity)throws Exception{
+    editUnassignedIncident(incident,title,description,severity,null,false);
+  }
+  public static void editUnassignedIncident(long incident,String title,String description,String severity,byte[] image,boolean imageChanged)throws Exception{
+    if(imageChanged)IncidentImage.validate(image);
     tech();EquipmentValidation.incident(title,description);DomainChecks.requireNonblank(title,"Incident Title");DomainChecks.requireNonblank(description,"Incident Description");
     Database.check(Set.of("LOW","MEDIUM","HIGH","CRITICAL").contains(severity),"Invalid incident severity.");
     Database.tx(c->{
@@ -158,6 +173,7 @@ public final class IncidentService extends BusinessRules {
         "Tickets reported by instructors must retain the original information; technicians should update them through status transitions.");
       Database.check(Database.num(c,"SELECT COUNT(*) FROM maintenance_logs WHERE incident_id=?",incident)==0 && Database.num(c,"SELECT COUNT(*) FROM incident_status_history WHERE incident_id=? AND (old_status IS NULL AND new_status='OPEN')",incident)==1 && Database.num(c,"SELECT COUNT(*) FROM incident_status_history WHERE incident_id=? AND new_status<>'OPEN'",incident)==0,"Ticket has processing history and cannot be edited.");
       Database.run(c,"UPDATE incident_tickets SET title=?,description=?,severity=? WHERE incident_id=?",title,description,severity,incident);
+      if(imageChanged)Database.run(c,"UPDATE incident_tickets SET image_data=? WHERE incident_id=?",image,incident);
       Database.run(c,"UPDATE computers SET status='FAULTY' WHERE computer_id=? AND status='WORKING'",ticket.get("computer_id"));
       return null;
     });
@@ -218,6 +234,18 @@ public final class IncidentService extends BusinessRules {
         Database.run(c,"UPDATE computers SET status=? WHERE computer_id=?",machineStatus,t.get("computer_id"));
       }
       return null;});
+  }
+  /** Load one image on demand; instructors can only access their own reports. */
+  public static byte[] incidentImage(long incident)throws Exception{
+    technicianOrInstructor();
+    boolean own="INSTRUCTOR".equals(AuthService.role());
+    try(Connection c=Database.open(); PreparedStatement ps=c.prepareStatement(
+      "SELECT image_data FROM incident_tickets WHERE incident_id=?"+(own?" AND reported_by=?":""))){
+      ps.setLong(1,incident);if(own)ps.setLong(2,AuthService.uid());
+      try(ResultSet rs=ps.executeQuery()){
+        Database.check(rs.next(),"Incident not found or access denied.");return rs.getBytes(1);
+      }
+    }
   }
   // Attendance under training module
 }

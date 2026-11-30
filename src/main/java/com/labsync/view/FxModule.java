@@ -228,6 +228,7 @@ public final class FxModule extends BorderPane {
       "Unassign selected").contains(label);
   }
   private static javafx.scene.Node actionIcon(String action){
+    if(action.equals("View incident image"))return FxIcon.of("eye");
     if(action.equals("Generate Recovery Code"))return FxIcon.of("shield");
     if(action.contains("Export"))return FxIcon.of("download");
     if(action.contains("Filter")||action.contains("Clear filter"))return FxIcon.of("filter");
@@ -260,6 +261,7 @@ public final class FxModule extends BorderPane {
     case "Edit room allocation"->"Edit Room Assignment";
     case "Edit computer placement"->"Edit Computer Placement";
     case "Edit incident"->"Edit Ticket";
+    case "View incident image"->"View Image";
     case "Edit enrollment"->"Edit / Transfer Enrollment";
     case "Edit own teaching incident"->"Edit Incident";
     case "End instructor assignment"->"End Assignment";
@@ -279,7 +281,7 @@ public final class FxModule extends BorderPane {
     case "Generate Recovery Code"->"Generate Recovery Code";
     case "Export Excel"->"Export Excel";default->FxWorkbench.actionLabel(label);
   };}
-  private boolean requiresSelection(String label){return label.equals("End instructor assignment")
+  private boolean requiresSelection(String label){return label.equals("View incident image")||label.equals("End instructor assignment")
       ||label.equals("Detach computer")||label.equals("Delete mistaken incident")
       ||label.equals("Edit incident")||label.equals("Edit enrollment")
       ||label.equals("Edit own teaching incident")||label.equals("Toggle account active")
